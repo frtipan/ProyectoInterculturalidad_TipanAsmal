@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17251e">
+  <title>ObraAR | Diseña tu casa y estima su costo</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Saltar al contenido principal</a>
+  <main class="app" id="mainContent" tabindex="-1">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">O</div>
+        <div><div class="brand-name">ObraAR</div><div class="brand-caption">Diseño 3D y presupuesto de vivienda</div></div>
+      </div>
+      <div class="topbar-context"><span class="topbar-indicator"></span> Planificación residencial · Ecuador</div>
+    </header>
+
+    <section class="heading">
+      <div class="hero-content">
+        <div class="eyebrow">PLANIFICACIÓN DE VIVIENDA · ECUADOR</div>
+        <h1>Diseña tu vivienda en 3D y estima su costo</h1>
+        <p class="subheading">Define las medidas y la distribución, explora el modelo 3D y consulta materiales, presupuesto y duración estimada de obra.</p>
+        <div class="hero-points" aria-label="Funciones principales">
+          <span>Modelo 3D configurable</span>
+          <span>Materiales y presupuesto en USD</span>
+          <span>Simulación por etapas</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="project-card" aria-labelledby="projectHeading">
+      <div class="section-heading">
+        <span class="section-step" aria-hidden="true">1</span>
+        <div><h2 id="projectHeading">Datos del proyecto</h2><p>Define las medidas exteriores y las características de la vivienda. El modelo 3D y las cantidades del presupuesto se actualizan con tu configuración.</p></div>
+      </div>
+      <div class="project-grid">
+        <label class="field project-name-field">Nombre del proyecto<input id="projectName" type="text" maxlength="60" value="Vivienda 01"></label>
+        <div class="field-group-heading">
+          <h3>Medidas y distribución</h3>
+          <span>El modelo y los cálculos usarán estos datos</span>
+        </div>
+        <label class="field">Largo exterior (m)<input id="projectLength" type="number" min="6" max="30" step="0.1" value="8"><span class="field-help" id="lengthHelp">El largo mínimo aumenta al elegir más dormitorios.</span></label>
+        <label class="field">Ancho exterior (m)<input id="projectWidth" type="number" min="5" max="24" step="0.1" value="5"><span class="field-help">Entre 5 y 24 m. La distribución debe caber dentro de estas medidas.</span></label>
+        <label class="field">Altura de cada piso (m)<input id="projectHeight" type="number" min="2.4" max="4" step="0.1" value="2.6"><span class="field-help">Esta medida ajusta los muros, la escalera y las cantidades de obra.</span></label>
+        <label class="field">Pisos<select id="projectFloors"><option value="1">1 piso</option><option value="2">2 pisos</option></select><span class="field-help">El modelo y los costos se ajustan al número de niveles.</span></label>
+        <label class="field">Dormitorios por piso<select id="projectBedrooms"><option value="1">1 dormitorio</option><option value="2">2 dormitorios</option><option value="3">3 dormitorios</option><option value="4">4 dormitorios</option><option value="5">5 dormitorios</option><option value="6">6 dormitorios</option></select><span class="field-help" id="bedroomHelp">La capacidad depende de las dimensiones; cada dormitorio agrega división, puerta, cama y armario.</span></label>
+        <label class="field window-count-field">Ventanas por piso
+          <select id="projectWindows"><option value="0">0 ventanas</option><option value="1">1 ventana</option><option value="2" selected>2 ventanas</option><option value="3">3 ventanas</option><option value="4">4 ventanas</option><option value="5">5 ventanas</option><option value="6">6 ventanas</option><option value="7">7 ventanas</option><option value="8">8 ventanas</option></select>
+          <span class="field-help" id="windowHelp">Elige cuántas ventanas tendrá cada piso. El máximo disponible se calcula según el largo de la casa.</span>
+        </label>
+      </div>
+      <details class="project-options">
+        <summary><strong>Personalizar acabados y opciones</strong><span>Colores, muebles y tamaño del grupo</span></summary>
+        <div class="project-grid">
+          <label class="field">Personas del grupo<input id="groupSize" type="number" min="1" max="8" step="1" value="3"><span class="field-help">Se usa para calcular materiales para la práctica grupal; no cambia el costo de una vivienda.</span></label>
+          <label class="field">Acabado del piso<select id="floorFinish"><option value="tile">Baldosa cerámica</option><option value="concrete">Cemento afinado y pulido</option></select><span class="field-help">El presupuesto incluye solo el acabado seleccionado.</span></label>
+          <label class="field toggle-field">Muebles y equipamiento opcional<span class="toggle-control"><input id="includeFurnishings" type="checkbox" checked><span>Incluir camas, armarios, sofá, comedor y refrigeradora</span></span><span class="field-help">Al desactivarlo, se quitan del modelo y del presupuesto.</span></label>
+          <label class="field">Color exterior<input id="exteriorPaintColor" type="color" value="#f0ede3"><span class="field-help">Color de los muros exteriores.</span></label>
+          <label class="field">Color interior<input id="interiorPaintColor" type="color" value="#e7d8bd"><span class="field-help">Color de los muros interiores.</span></label>
+        </div>
+      </details>
+      <div class="form-actions">
+        <button class="primary-button" id="saveProject" type="button">Guardar y actualizar vivienda</button>
+        <button class="secondary-button" id="restoreDefaults" type="button">Restaurar valores iniciales</button>
+        <span class="save-status" id="projectStatus" aria-live="polite"></span>
+      </div>
+      <p class="notice">Las cantidades y precios son referenciales. Revísalos con un profesional y proveedores locales antes de construir.</p>
+      <details class="advanced-settings">
+        <summary><strong>Opciones avanzadas: materiales y precios</strong><span>Editar cantidades, desperdicio y precios unitarios</span></summary>
+        <div class="editor-toolbar">
+          <div><h3>Materiales y precios por etapa</h3><p class="stage-intro">Ingresa la cantidad neta y el desperdicio. La app calcula la cantidad para la obra y la compra (redondea sacos, bloques y barras hacia arriba). El subtotal y el presupuesto usan la misma cantidad de compra × el mismo precio unitario. Los renglones incluidos en un desglose no se cobran dos veces.</p></div>
+          <label class="field">Etapa para editar<select id="materialStage"></select></label>
+        </div>
+        <div class="material-editor" id="materialEditor"></div>
+        <div class="form-actions">
+          <button class="secondary-button" id="addMaterial" type="button">+ Agregar material</button>
+          <button class="primary-button" id="saveMaterials" type="button">Guardar materiales de esta etapa</button>
+          <span class="save-status" id="materialStatus" aria-live="polite"></span>
+        </div>
+      </details>
+    </section>
+
+    <section class="window-placement-panel" aria-labelledby="windowPlacementTitle">
+      <div class="window-placement-heading">
+        <span class="window-placement-step" aria-hidden="true">2</span>
+        <div>
+          <h2 id="windowPlacementTitle">Ubicación de las ventanas</h2>
+          <p>Elige una de estas opciones para colocar las ventanas del proyecto. No necesitas conocer medidas ni porcentajes.</p>
+        </div>
+      </div>
+      <label class="field window-to-edit" for="windowToEdit">Ventana para mover una a una
+        <select id="windowToEdit" aria-describedby="windowPlacementHelp"></select>
+      </label>
+      <div class="window-placement-actions" role="group" aria-label="Formas de ubicar las ventanas">
+        <article class="window-placement-option">
+          <button class="window-placement-choice" type="button" id="autoPlacementToggle" aria-expanded="false" aria-controls="autoPlacementDetails">
+            <span class="window-placement-choice-icon" aria-hidden="true">✦</span>
+            <span><strong>Distribuir automáticamente</strong><small>La app elige lugares disponibles</small></span>
+            <span class="window-placement-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="window-placement-details" id="autoPlacementDetails" hidden>
+            <p>Coloca las ventanas donde haya espacio, respetando esquinas, puertas y otras ventanas.</p>
+            <button type="button" class="window-placement-action" id="autoPlaceWindows">Distribuir ventanas</button>
+          </div>
+        </article>
+        <article class="window-placement-option">
+          <button class="window-placement-choice" type="button" id="modelPlacementToggle" aria-expanded="false" aria-controls="modelPlacementDetails">
+            <span class="window-placement-choice-icon" aria-hidden="true">⌖</span>
+            <span><strong>Colocar en el modelo 3D</strong><small>Haz clic en la pared que prefieras</small></span>
+            <span class="window-placement-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="window-placement-details" id="modelPlacementDetails" hidden>
+            <p>Selecciona una ventana y luego pulsa el botón. En el modelo, haz clic en la pared, no en el suelo ni en el techo.</p>
+            <button type="button" class="window-placement-action" id="editWindowPlacement" aria-pressed="false" aria-describedby="windowPlacementHelp">Empezar a colocar</button>
+          </div>
+        </article>
+        <article class="window-placement-option">
+          <button class="window-placement-choice" type="button" id="manualPlacementToggle" aria-expanded="false" aria-controls="manualWindowPlacement">
+            <span class="window-placement-choice-icon" aria-hidden="true">☷</span>
+            <span><strong>Elegir ubicación</strong><small>Indica la fachada y un lugar aproximado</small></span>
+            <span class="window-placement-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="window-placement-details" id="manualWindowPlacement" hidden>
+            <p>Elige la fachada y la posición. La app comprueba que la ventana no choque con esquinas, puertas u otras ventanas.</p>
+            <div class="window-placement-coordinate-grid">
+              <label for="windowPlacementWall">Fachada
+                <select id="windowPlacementWall" aria-describedby="windowPlacementCoordinatesHelp">
+                  <option value="front">Frontal (puerta principal)</option>
+                  <option value="back">Posterior</option>
+                  <option value="left">Lateral izquierda</option>
+                  <option value="right">Lateral derecha</option>
+                </select>
+              </label>
+              <label for="windowPlacementPosition">Lugar aproximado
+                <select id="windowPlacementPosition" aria-describedby="windowPlacementCoordinatesHelp">
+                  <option value="30">Hacia un extremo</option>
+                  <option value="50" selected>Al centro</option>
+                  <option value="70">Hacia el otro extremo</option>
+                </select>
+              </label>
+            </div>
+            <p class="field-help" id="windowPlacementCoordinatesHelp">Si el lugar no está disponible, prueba otra fachada o posición.</p>
+            <button class="window-placement-action" type="button" id="applyWindowPlacement">Aplicar ubicación</button>
+          </div>
+        </article>
+      </div>
+      <p class="field-help window-placement-instructions" id="windowPlacementHelp">Elige una forma de ubicar las ventanas. La cantidad se define arriba en «Ventanas por piso».</p>
+    </section>
+
+    <nav class="stagebar" id="stagebar" aria-label="Etapas de construcción"></nav>
+
+    <section class="workspace">
+      <article class="visual-card">
+        <div class="visual-head"><h2>Modelo 3D de la vivienda</h2><span class="view-tag">VISTA 3D · RECORRIDO VR</span></div>
+        <div class="scene">
+          <div id="house3d" class="house-3d" role="region" aria-label="Modelo 3D interactivo de la vivienda"></div>
+          <canvas id="houseCanvas" aria-label="Visualización de la vivienda en construcción"></canvas>
+          <p id="sceneAccessibilityHelp" class="sr-only">Usa la tecla Tab para llegar a los controles del modelo. Puedes girar y acercar la vista con los botones. Para cambiar la ubicación de una ventana, también puedes usar los controles de fachada y posición del formulario.</p>
+          <div class="scene-label">Modelo 3D · medidas en metros</div>
+          <div class="scene-tip">Arrastra para girar · entra para recorrer la casa · selecciona un objeto para ver sus detalles</div>
+          <aside id="sceneObjectInfo" class="scene-object-info" aria-live="polite" hidden>
+            <div class="scene-object-info-head">
+              <h3 id="sceneObjectName">Elemento de la casa</h3>
+              <button type="button" id="closeSceneInfo" aria-label="Cerrar información">×</button>
+            </div>
+            <p id="sceneObjectValue"></p>
+            <p id="sceneObjectQuantity"></p>
+            <ul id="sceneObjectMaterials"></ul>
+          </aside>
+          <div class="scene-controls" role="group" aria-label="Controles del modelo">
+            <button type="button" data-view="rotate-left" aria-label="Girar a la izquierda" title="Girar a la izquierda">↶</button>
+            <button type="button" data-view="rotate-right" aria-label="Girar a la derecha" title="Girar a la derecha">↷</button>
+            <button type="button" data-view="zoom-out" aria-label="Alejar" title="Alejar">−</button>
+            <button type="button" data-view="zoom-in" aria-label="Acercar" title="Acercar">+</button>
+            <button type="button" data-view="reset" title="Restablecer vista">Centrar</button>
+            <button type="button" id="expandSceneToggle" aria-pressed="false" title="Ampliar la casa">Ampliar casa</button>
+            <button type="button" id="roofToggle" aria-pressed="false" title="Mostrar u ocultar el techo terminado. Su costo está incluido en el presupuesto.">Techo</button>
+            <label class="floor-view-control">Vista
+              <select id="floorView" aria-label="Seleccionar piso para visualizar">
+                <option value="all">Todos</option>
+                <option value="1">Piso 1</option>
+                <option value="2">Piso 2</option>
+              </select>
+            </label>
+            <button type="button" id="interiorToggle" aria-pressed="false">Entrar al interior</button>
+            <span id="vrButtonHost"></span>
+          </div>
+          <p id="sceneStatus" class="scene-status" aria-live="polite">Cargando modelo 3D…</p>
+        </div>
+        <div class="visual-footer">
+          <div class="progress-copy"><strong id="overallProgress">0%</strong> de la obra completada</div>
+          <div class="progress-track"><div class="progress-fill" id="overallFill"></div></div>
+          <div class="progress-copy"><span id="completedStages">0 de 5</span> etapas</div>
+        </div>
+        <section class="layout-specs" aria-labelledby="houseLayoutTitle">
+          <h3 id="houseLayoutTitle">Distribución interior y medidas</h3>
+          <p id="houseDimensions"></p>
+          <div class="layout-grid" id="houseLayoutDetails"></div>
+          <p class="layout-note">Para colocar ventanas, usa el panel «Ubicación de las ventanas»: puedes distribuirlas automáticamente, ponerlas en un muro del modelo 3D o elegir una ubicación guiada. El máximo depende del largo y el costo se actualiza en el presupuesto. En una vivienda de dos pisos se incluye una escalera en U. Al terminar la simulación, podrás recorrer el interior, abrir puertas y consultar materiales y valores de algunos objetos. Los muebles opcionales se agregan o quitan del modelo y el presupuesto. Las personas, el perro y los peatones se mueven por la residencia. El techo se incluye en la etapa «Cubierta y acabados». Las medidas y los precios son referenciales; consulta a un profesional antes de construir.</p>
+        </section>
+      </article>
+
+      <aside class="side-card">
+        <div class="side-top">
+          <div><h2 id="phaseTitle"></h2></div>
+          <div class="phase-count" id="phaseCount"></div>
+        </div>
+        <p class="phase-description" id="phaseDescription"></p>
+        <div class="practice-mode-control">
+          <button class="mode-toggle" id="modeToggle" type="button" aria-pressed="false" title="Oculta las instrucciones para practicar sin guía">Practicar sin guía</button>
+          <span>Oculta las instrucciones y muestra las verificaciones.</span>
+        </div>
+        <div class="instruction" id="instructionCard">
+          <strong id="instructionTitle">Guía de práctica</strong>
+          <p id="instruction"></p>
+        </div>
+        <div class="checks">
+          <div class="checks-title">Verificaciones previas (simuladas)</div>
+          <label class="check-row"><input type="checkbox" class="quality-check"> Revisé nivel y alineación</label>
+          <label class="check-row"><input type="checkbox" class="quality-check"> Confirmé dimensiones del plano</label>
+        </div>
+        <section class="stage-materials" aria-labelledby="stageMaterialsTitle">
+          <div class="stage-materials-heading">
+            <h3 id="stageMaterialsTitle">Consumo de materiales</h3>
+            <span id="stageMaterialCount"></span>
+          </div>
+          <div id="stageMaterials"></div>
+        </section>
+        <div class="actions">
+          <button class="primary-button" id="actionButton" type="button">Iniciar práctica</button>
+          <button class="secondary-button" id="resetButton" type="button" title="Reiniciar toda la obra">Reiniciar obra</button>
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="metrics-card">
+      <div class="metrics-heading"><h2>Cómo se calculan los resultados</h2><span>Datos de tu proyecto</span></div>
+      <p class="notice">El avance, el consumo y la estimación para el grupo usan las cantidades que configures en “Materiales por etapa”. Las dosificaciones y tablas técnicas mostradas más abajo son informativas y no se recalculan automáticamente. Valida los datos con el docente y la normativa local; esta herramienta no sustituye un diseño estructural ni una práctica física.</p>
+    </section>
+
+    <section class="data-card" aria-labelledby="planningHeading">
+      <div class="section-heading">
+        <div><h2 id="planningHeading">Presupuesto y duración estimada</h2><p>Estimación editable en USD · referencias de Ecuador. Ajusta jornales y precios a tu ciudad antes de usarla.</p></div>
+      </div>
+      <div class="budget-total" id="budgetSummary" aria-live="polite"></div>
+      <details class="estimate-details">
+        <summary><strong>Referencias de precios</strong><span>Consulta fuentes y alcance</span></summary>
+        <p class="budget-context"><strong>Base Ecuador · USD.</strong> Como referencia, el Generador de precios de Ecuador desglosa una ventana de aluminio de 120 × 120 cm en $219,15 de materiales y $81,82 de montaje; el vidrio de 4 mm, en $25,19/m² de materiales y $5,29/m² de colocación. La tarifa de alquiler de maquinaria de CESCAC corresponde a Guayaquil (1 oct. 2026). Los demás precios y jornales son editables, no cotizaciones vigentes; confirma con proveedores de tu cantón.</p>
+      </details>
+      <details class="estimate-details">
+        <summary><strong>Cómo se calculan los días y costos</strong><span>Ver criterios y ejemplo</span></summary>
+        <div class="estimate-guide">
+          <p><strong>Días:</strong> horas-persona por actividad × cantidad de actividades, ajustadas por área útil y dormitorios; se dividen para el tamaño de la cuadrilla y la jornada. Los días se redondean hacia arriba por etapa y se suman en secuencia.</p>
+          <p><strong>Mano de obra:</strong> personas × días laborables redondeados × jornal diario. <strong>Presupuesto:</strong> compra con desperdicio × precio unitario, más mano de obra y alquiler de equipos. Los renglones de desglose no se cobran dos veces.</p>
+          <p class="example"><strong>Ejemplo:</strong> 8 actividades × 6 horas-persona = 48 horas-persona. Con 3 personas y 8 horas al día: 48 ÷ (3 × 8) = <strong>2 días laborables</strong>. Es una planificación orientativa, no un cronograma contractual ni un análisis estructural.</p>
+        </div>
+      </details>
+      <details class="estimate-details">
+        <summary><strong>Configurar cuadrillas, jornales y equipos</strong><span>Editar para tu obra</span></summary>
+        <div class="planner-controls">
+          <p id="crewRecommendation" class="crew-recommendation" aria-live="polite"></p>
+          <label class="field">Jornal diario por persona (USD)<input id="dailyWage" type="number" min="0" max="1000000" step="0.01" value="28"><span class="field-help">Base editable: confirma el jornal y la jornada con tu cuadrilla local.</span></label>
+        </div>
+        <div class="data-table-wrap" id="planningTable"></div>
+        <p class="notice"><strong>Alquiler publicado para Guayaquil:</strong> concretera $45/día, plancha compactadora $25/día y compactador vibratorio $45/día. No incluye IVA, operador ni transporte. <a href="https://cescac.com/guias/alquilar-o-comprar-maquinaria-de-construccion-guayaquil/" target="_blank" rel="noopener noreferrer">Fuente CESCAC</a>.</p>
+        <div class="form-actions">
+          <button class="primary-button" id="savePlanning" type="button">Guardar cuadrillas y jornales</button>
+          <span class="save-status" id="planningStatus" aria-live="polite"></span>
+        </div>
+      </details>
+      <details class="estimate-details">
+        <summary><strong>Desglose del presupuesto por etapa</strong><span>Ver materiales, mano de obra y equipos</span></summary>
+        <p class="notice">Las cantidades de compra ya incluyen desperdicio. La cubierta, la grada de dos pisos y el acabado de piso elegido se contabilizan una sola vez. Ajusta precios y cantidades en «Opciones avanzadas: materiales y precios».</p>
+        <div class="data-table-wrap" id="budgetTable"></div>
+        <p class="notice">Referencias consultadas: <a href="https://ecuador.generadordeprecios.info/obra_nueva/calculaprecio.asp?Valor=1%7C0_0_0_2_0%7C0%7CLEM010%7Clem_010:c6_0_2c6_0_2_0_0_1_0_0" target="_blank" rel="noopener noreferrer">puerta de laurel</a>, <a href="https://ecuador.generadordeprecios.info/obra_nueva/Fachadas/Carpinteria_exterior/Aluminio/Carpinteria_exterior_de_aluminio.html" target="_blank" rel="noopener noreferrer">ventana de aluminio FCL060</a> y <a href="https://ecuador.generadordeprecios.info/obra_nueva/L_Carpinteria__closets__cerrajeria__v/Vidrios/Simples/Luna_de_vidrio_simple.html" target="_blank" rel="noopener noreferrer">vidrio de 4 mm LVP010</a>. Precios referenciales, no cotizaciones de tu localidad.</p>
+      </details>
+    </section>
+
+    <section class="data-card">
+      <h2>Cantidades de materiales por etapa</h2>
+      <p class="data-intro">Consulta los valores guardados para cada etapa. Para modificarlos, usa el editor de materiales del proyecto.</p>
+      <nav class="quantity-tabs" id="quantityTabs" aria-label="Detalle de cantidades por etapa"></nav>
+      <div class="data-table-wrap" id="quantityTable"></div>
+    </section>
+
+    <section class="data-card">
+      <h2>Dosificaciones y criterios de cálculo</h2>
+      <p class="data-intro">Dosificaciones por metro cúbico y parámetros de cálculo transcritos del informe. No sustituyen diseños de mezcla ni especificaciones técnicas aprobadas.</p>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Mezcla</th><th>Cemento</th><th>Sacos de 50 kg</th><th>Arena</th><th>Ripio</th><th>Agua</th></tr></thead>
+          <tbody>
+            <tr><td>Mortero 1 : 4 (pega / enlucido)</td><td>370 kg</td><td>7,4</td><td>1,05 m³</td><td>—</td><td>280 L</td></tr>
+            <tr><td>Hormigón f’c = 180 kg/cm²</td><td>325 kg</td><td>6,5</td><td>0,50 m³</td><td>0,85 m³</td><td>190 L</td></tr>
+            <tr><td>Hormigón f’c = 210 kg/cm²</td><td>375 kg</td><td>7,5</td><td>0,50 m³</td><td>0,80 m³</td><td>190 L</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="data-table-wrap" style="margin-top: 14px">
+        <table class="data-table">
+          <thead><tr><th>Parámetro</th><th>Valor</th><th>Aplicación</th></tr></thead>
+          <tbody>
+            <tr><td>Desperdicio</td><td>Bloques 5 % · mortero 15 % · hormigón 5 % · piedra 10 % · acero 5 %</td><td>Los valores por actividad se muestran en el detalle anterior.</td></tr>
+            <tr><td>Acero Ø 10 mm</td><td>0,617 kg/m</td><td>Varillas comerciales de 12 m</td></tr>
+            <tr><td>Acero Ø 8 mm</td><td>0,395 kg/m</td><td>Varillas comerciales de 12 m</td></tr>
+            <tr><td>Alambre de amarre</td><td>≈ 2 % del peso del acero</td><td>Estimación</td></tr>
+            <tr><td>Enlucido</td><td>189,24 m² · espesor 1,5 cm</td><td>Dos caras de muros exteriores e interiores</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="materials-title" style="margin-top: 17px">Despiece neto de acero longitudinal y estribos</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Elemento</th><th>Armado previsto</th><th>Ø 10 mm (m)</th><th>Ø 8 mm (m)</th></tr></thead>
+          <tbody>
+            <tr><td>Sobrecimiento</td><td>4 Ø10 + estribos Ø8 @ 20 cm</td><td>184,8</td><td>126,6</td></tr>
+            <tr><td>Columnas (16 × 2,60 m)</td><td>4 Ø10 con anclaje 40 cm + estribos @ 15 cm</td><td>192,0</td><td>182,4</td></tr>
+            <tr><td>Viga de amarre</td><td>4 Ø10 + estribos Ø8 @ 20 cm</td><td>184,8</td><td>126,6</td></tr>
+            <tr><td>Dinteles (14,90 m)</td><td>2 Ø10 + estribos Ø8 @ 20 cm</td><td>29,8</td><td>44,0</td></tr>
+            <tr><td><strong>Total neto</strong></td><td>Antes de desperdicio</td><td><strong>591,4</strong></td><td><strong>479,6</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="materials-title" style="margin-top: 17px">Rendimientos de mampostería por m²</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Espesor del muro</th><th>Bloques</th><th>Mortero</th><th>Cemento</th><th>Arena</th><th>Agua</th></tr></thead>
+          <tbody>
+            <tr><td>15 cm · exterior</td><td>11,21 u/m²</td><td>0,0155 m³/m²</td><td>5,74 kg/m²</td><td>0,0163 m³/m²</td><td>4,34 L/m²</td></tr>
+            <tr><td>10 cm · interior</td><td>11,21 u/m²</td><td>0,0103 m³/m²</td><td>3,83 kg/m²</td><td>0,0109 m³/m²</td><td>2,89 L/m²</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="materials-title" style="margin-top: 17px">Geometría del hormigón armado</h3>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Elemento</th><th>Sección</th><th>Longitud / cantidad</th><th>Volumen</th></tr></thead>
+          <tbody>
+            <tr><td>Sobrecimiento</td><td>15 × 20 cm</td><td>42,00 m</td><td>1,260 m³</td></tr>
+            <tr><td>Columnas</td><td>15 × 20 cm</td><td>16 × 2,60 m</td><td>1,248 m³</td></tr>
+            <tr><td>Viga de amarre</td><td>15 × 20 cm</td><td>42,00 m</td><td>1,260 m³</td></tr>
+            <tr><td>Dinteles</td><td>15 × 15 cm</td><td>14,90 m</td><td>0,335 m³</td></tr>
+            <tr><td><strong>Total</strong></td><td></td><td></td><td><strong>4,103 m³</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="source-warning">Las cantidades, dosificaciones y secciones técnicas son aproximadas. Verifica el diseño estructural y las cantidades con un profesional antes de construir.</div>
+    </section>
+
+    <details class="data-card group-materials">
+      <summary><strong>Materiales para práctica grupal</strong><span id="groupMaterialsSummary">Ver cálculo para el grupo</span></summary>
+      <p class="data-intro">Calcula las cantidades para varias personas usando como base los materiales de una vivienda. No representa el costo de construir varias casas.</p>
+      <details class="estimate-details group-materials-detail">
+        <summary><strong>Ver lista detallada</strong><span id="groupMaterialsDetailSummary">Materiales y cantidades</span></summary>
+        <div class="data-table-wrap" id="savingsTable"></div>
+      </details>
+    </details>
+
+  </main>
+
+  <div class="report-modal" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="report">
+      <div class="eyebrow">Resumen de práctica</div>
+      <h2 id="reportTitle">¡Vivienda terminada!</h2>
+      <p>Este reporte se genera localmente en tu navegador. No se envían datos a ningún servidor.</p>
+      <div class="report-summary" id="reportSummary"></div>
+      <div class="report-actions">
+        <button class="secondary-button" id="closeReport" type="button">Volver a la obra</button>
+        <button class="primary-button" id="downloadReport" type="button">Descargar reporte</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

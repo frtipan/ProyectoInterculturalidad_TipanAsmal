@@ -1,0 +1,11 @@
+# DOMAIN = tu dominio (ej. obraar.midominio.com). Con un dominio real, Caddy obtiene
+# y renueva solo el certificado HTTPS. Sin DOMAIN usa "localhost" (certificado local de prueba).
+{$DOMAIN:localhost} {
+	root * /srv
+	file_server
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
