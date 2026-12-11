@@ -73,6 +73,7 @@ export class HouseScene {
   private readonly windowPlacementWall: HTMLSelectElement;
   private readonly windowPlacementPosition: HTMLSelectElement;
   private vrButton: HTMLButtonElement | undefined;
+  private vrPreview = false;
   private readonly expandSceneButton: HTMLButtonElement;
   private readonly sceneElement: HTMLElement;
   private readonly objectInfoPanel: HTMLElement;
@@ -277,7 +278,7 @@ export class HouseScene {
     this.windowPlacementWall.disabled = placementDisabled;
     this.windowPlacementPosition.disabled = placementDisabled;
     if (state.project.windowPlacements.length === 0) this.setWindowPlacementMode(false);
-    if (this.interiorMode && !this.isConstructionFinished()) this.setInteriorMode(false);
+    if (this.interiorMode && !this.isConstructionFinished() && !this.vrPreview) this.setInteriorMode(false);
     const secondFloorOption = this.floorViewSelect.querySelector<HTMLOptionElement>('option[value="2"]');
     if (secondFloorOption) secondFloorOption.disabled = state.project.floors < 2;
     if (state.project.floors < 2 && this.floorView === "2") {
@@ -412,7 +413,7 @@ export class HouseScene {
   }
 
   private setInteriorMode(enabled: boolean): void {
-    if (enabled && !this.isConstructionFinished()) {
+    if (enabled && !this.isConstructionFinished() && !this.vrPreview) {
       this.status.textContent = "Completa las cinco etapas para entrar y recorrer la vivienda.";
       return;
     }
@@ -679,10 +680,10 @@ export class HouseScene {
     button.disabled = true;
     void xr.isSessionSupported("immersive-vr").then(supported => {
       this.vrSessionSupported = supported;
-      button.disabled = !supported || !this.isConstructionFinished();
+      button.disabled = !supported;
       button.textContent = !supported
         ? "Visor VR no compatible"
-        : this.isConstructionFinished() ? "Entrar en VR" : "Completa la obra para VR";
+        : this.isConstructionFinished() ? "Entrar en VR" : "Entrar en VR (vista previa)";
       this.status.textContent = this.currentSceneStatusMessage();
     }).catch((error: unknown) => {
       this.vrSessionSupported = false;
@@ -694,15 +695,19 @@ export class HouseScene {
     });
 
     button.addEventListener("click", async () => {
-      if (!this.isConstructionFinished()) {
-        this.status.textContent = "Completa las cinco etapas para entrar a la vivienda en VR.";
-        return;
-      }
       try {
-        const session = await xr.requestSession("immersive-vr", {
-          requiredFeatures: ["local-floor"],
-          optionalFeatures: ["bounded-floor", "hand-tracking"]
-        });
+        let session: XRSession;
+        try {
+          this.renderer.xr.setReferenceSpaceType("local-floor");
+          session = await xr.requestSession("immersive-vr", {
+            requiredFeatures: ["local-floor"],
+            optionalFeatures: ["bounded-floor", "hand-tracking"]
+          });
+        } catch {
+          // Algunos visores o emuladores no ofrecen "local-floor": se reintenta con "local".
+          this.renderer.xr.setReferenceSpaceType("local");
+          session = await xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor", "hand-tracking"] });
+        }
         await this.renderer.xr.setSession(session);
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
@@ -718,6 +723,7 @@ export class HouseScene {
       this.desktopFloorView = this.floorView;
       this.desktopCameraPosition.copy(this.camera.position);
       this.desktopCameraQuaternion.copy(this.camera.quaternion);
+      this.vrPreview = !this.isConstructionFinished();
       this.interiorMode = true;
       this.floorView = "all";
       this.floorViewSelect.value = "all";
@@ -729,15 +735,19 @@ export class HouseScene {
       this.camera.quaternion.identity();
       const start = this.getInteriorStartPosition(0);
       this.playerRig.position.set(start.x, 0, start.z);
-      this.status.textContent = "VR activa: camina con la palanca izquierda y recorre las gradas para cambiar de piso.";
+      this.status.textContent = this.vrPreview
+        ? "VR activa (vista previa de la vivienda terminada): camina con la palanca izquierda."
+        : "VR activa: camina con la palanca izquierda y recorre las gradas para cambiar de piso.";
     });
     this.renderer.xr.addEventListener("sessionend", () => {
       this.controls.enabled = true;
       this.clearPressedKeys();
       this.playerRig.position.set(0, 0, 0);
+      this.vrPreview = false;
+      this.interiorMode = false;
       this.floorView = this.desktopFloorView;
       this.floorViewSelect.value = this.desktopFloorView;
-      this.interiorMode = this.desktopInteriorMode;
+      this.interiorMode = this.desktopInteriorMode && this.isConstructionFinished();
       this.interiorButton.textContent = this.interiorMode ? "Vista exterior" : "Entrar al interior";
       this.interiorButton.setAttribute("aria-pressed", String(this.interiorMode));
       this.camera.position.copy(this.desktopCameraPosition);
@@ -827,7 +837,7 @@ export class HouseScene {
 
   private applyConstructionProgress(): void {
     this.constructionSteps.forEach((steps, stageIndex) => {
-      const completed = Math.min(this.state.progress[stageIndex] || 0, STAGE_ACTIONS[stageIndex]);
+      const completed = this.vrPreview ? STAGE_ACTIONS[stageIndex] : Math.min(this.state.progress[stageIndex] || 0, STAGE_ACTIONS[stageIndex]);
       steps.forEach((step, index) => {
         step.visible = index < completed;
         const opacity = this.interiorMode && this.frontWallSteps.has(step)
@@ -843,16 +853,16 @@ export class HouseScene {
         this.setGroupOpacity(step, opacity);
       });
     });
-    const finished = this.isConstructionFinished();
+    const finished = this.isConstructionFinished() || this.vrPreview;
     this.interiorButton.disabled = !finished;
     this.interiorButton.title = finished
       ? "Entra a recorrer la vivienda terminada"
       : "Completa las cinco etapas para entrar a la vivienda";
     if (this.vrButton && this.vrSessionSupported !== null) {
-      this.vrButton.disabled = !this.vrSessionSupported || !finished;
+      this.vrButton.disabled = !this.vrSessionSupported;
       this.vrButton.textContent = !this.vrSessionSupported
         ? "Visor VR no compatible"
-        : finished ? "Entrar en VR" : "Completa la obra para VR";
+        : this.isConstructionFinished() ? "Entrar en VR" : "Entrar en VR (vista previa)";
     }
     this.roofButton.disabled = !finished;
     if (!finished) {
