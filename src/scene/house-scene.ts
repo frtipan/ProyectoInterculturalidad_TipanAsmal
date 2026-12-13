@@ -205,10 +205,13 @@ export class HouseScene {
     sun.position.set(-18, 24, 16);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -18;
-    sun.shadow.camera.right = 18;
-    sun.shadow.camera.top = 18;
-    sun.shadow.camera.bottom = -18;
+    sun.shadow.camera.left = -26;
+    sun.shadow.camera.right = 26;
+    sun.shadow.camera.top = 26;
+    sun.shadow.camera.bottom = -26;
+    sun.shadow.camera.far = 90;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.04;
     this.scene.add(sun);
     this.scene.add(new THREE.AmbientLight("#ffffff", 0.35));
     this.playerRig.add(this.camera);
@@ -225,9 +228,6 @@ export class HouseScene {
     this.addAtmosphere();
     this.attachVrDoorInteraction();
 
-    const grid = new THREE.GridHelper(50, 50, "#a9b5a5", "#d4ddd1");
-    grid.position.y = -0.25;
-    this.scene.add(grid);
     this.buildHouse();
     this.resetView();
     this.attachControls();
@@ -338,8 +338,8 @@ export class HouseScene {
     this.interiorButton.textContent = "Entrar al interior";
     this.interiorButton.setAttribute("aria-pressed", "false");
     this.playerRig.position.set(0, 0, 0);
-    const distance = Math.max(this.state.project.length, this.state.project.width) * 1.05;
-    this.camera.position.set(distance, Math.max(7, distance * 1.25), distance);
+    const distance = Math.max(this.state.project.length, this.state.project.width) * 0.95 + this.state.project.height * (this.state.project.floors - 1);
+    this.camera.position.set(distance * 0.9, Math.max(5.5, distance * 0.85), distance * 1.05);
     this.controls.target.set(0, this.state.project.height * 0.42, 0);
     this.controls.update();
     this.applyConstructionProgress();
@@ -1190,8 +1190,14 @@ export class HouseScene {
     addFinishStep(() => {
       this.addFloor(length, width);
       this.addBaseboards(length, width, trim);
+      this.addExteriorTrim(length, width, height, floors, x0, x1, z0, z1);
     });
-    addFinishStep(() => this.addDoorOnX(doorX, z0, doorWidth, layout.doorHeight, doorWood, frame, brass, true));
+    addFinishStep(() => {
+      this.addDoorOnX(doorX, z0, doorWidth, layout.doorHeight, doorWood, frame, brass, true);
+      const canopyMaterial = this.boxMaterial("#d8d3c6", 0.85);
+      this.addBox(this.root, doorWidth + 0.7, 0.08, 0.7, doorX, layout.doorHeight + 0.16, z0 - 0.36, canopyMaterial, true, true);
+      this.addBox(this.root, doorWidth + 0.7, 0.2, 0.06, doorX, layout.doorHeight + 0.06, z0 - 0.68, canopyMaterial, true, true);
+    });
     addFinishStep(() => {
       windowPlacements.forEach(placement => {
         const center = getWindowCenter(placement);
@@ -1202,6 +1208,7 @@ export class HouseScene {
         } else {
           this.addWindowOnZ(placement.wall === "left" ? x0 : x1, center, layout.windowWidth, windowBottom, layout.windowHeight, frame, glass);
         }
+        this.addWindowSill(placement, center, windowBottom, layout.windowWidth, x0, x1, z0, z1);
       });
     });
     addFinishStep(() => {
@@ -1502,6 +1509,35 @@ export class HouseScene {
     };
     material.name = materialNames[color.toLowerCase()] || "Material de construcción";
     return material;
+  }
+
+  private addExteriorTrim(length: number, width: number, height: number, floors: number, x0: number, x1: number, z0: number, z1: number): void {
+    const plinth = this.boxMaterial("#8f8a7e", 0.95);
+    const band = this.boxMaterial("#f1ede2", 0.85);
+    const t = 0.1;
+    const cx = (x0 + x1) / 2;
+    const cz = (z0 + z1) / 2;
+    // zócalo de hormigón visto alrededor de toda la vivienda
+    this.addBox(this.root, length + 2 * t, 0.42, t, cx, 0.21, z0 - t / 2, plinth, true, true);
+    this.addBox(this.root, length + 2 * t, 0.42, t, cx, 0.21, z1 + t / 2, plinth, true, true);
+    this.addBox(this.root, t, 0.42, width, x0 - t / 2, 0.21, cz, plinth, true, true);
+    this.addBox(this.root, t, 0.42, width, x1 + t / 2, 0.21, cz, plinth, true, true);
+    // cinta de entrepiso en viviendas de dos pisos
+    for (let floor = 1; floor < floors; floor++) {
+      const y = height * floor;
+      this.addBox(this.root, length + 0.16, 0.16, 0.08, cx, y, z0 - 0.04, band, true, true);
+      this.addBox(this.root, length + 0.16, 0.16, 0.08, cx, y, z1 + 0.04, band, true, true);
+      this.addBox(this.root, 0.08, 0.16, width, x0 - 0.04, y, cz, band, true, true);
+      this.addBox(this.root, 0.08, 0.16, width, x1 + 0.04, y, cz, band, true, true);
+    }
+  }
+
+  private addWindowSill(placement: WindowPlacement, center: number, bottom: number, windowWidth: number, x0: number, x1: number, z0: number, z1: number): void {
+    const sill = this.boxMaterial("#e7e2d6", 0.8);
+    const alongX = placement.wall === "front" || placement.wall === "back";
+    const wallCoord = placement.wall === "front" ? z0 - 0.07 : placement.wall === "back" ? z1 + 0.07 : placement.wall === "left" ? x0 - 0.07 : x1 + 0.07;
+    if (alongX) this.addBox(this.root, windowWidth + 0.16, 0.05, 0.16, center, bottom - 0.03, wallCoord, sill, true, true);
+    else this.addBox(this.root, 0.16, 0.05, windowWidth + 0.16, wallCoord, bottom - 0.03, center, sill, true, true);
   }
 
   private addBox(
@@ -1883,6 +1919,26 @@ export class HouseScene {
     return texture;
   }
 
+  private createDimensionLabel(text: string): THREE.CanvasTexture {
+    const canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 80;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("No se pudo crear una etiqueta de medida.");
+    context.fillStyle = "rgba(33,66,48,0.92)";
+    context.beginPath();
+    context.roundRect(4, 4, 312, 72, 36);
+    context.fill();
+    context.fillStyle = "#ffffff";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = "700 42px system-ui, sans-serif";
+    context.fillText(text, 160, 42);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
   private addDimensions(length: number, width: number, x0: number, x1: number, z0: number, z1: number): void {
     const material = new THREE.LineBasicMaterial({ color: "#4b6d59" });
     const lengthLine = new THREE.BufferGeometry().setFromPoints([
@@ -1894,16 +1950,17 @@ export class HouseScene {
       new THREE.Vector3(x1 + 0.5, 0.055, z1)
     ]);
     this.root.add(new THREE.Line(lengthLine, material), new THREE.Line(widthLine, material));
-    const lengthLabel = this.createLabel(`${length.toFixed(2)} m`, "#355942");
-    const widthLabel = this.createLabel(`${width.toFixed(2)} m`, "#355942");
+    const lengthLabel = this.createDimensionLabel(`${length.toFixed(2)} m`);
+    const widthLabel = this.createDimensionLabel(`${width.toFixed(2)} m`);
     const add = (texture: THREE.CanvasTexture, x: number, z: number): void => {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
-      sprite.position.set(x, 0.17, z);
-      sprite.scale.set(1.25, 0.21, 1);
+      sprite.position.set(x, 0.45, z);
+      sprite.scale.set(1.9, 0.48, 1);
+      sprite.renderOrder = 5;
       this.root.add(sprite);
     };
-    add(lengthLabel, 0, z1 + 0.65);
-    add(widthLabel, x1 + 0.55, 0);
+    add(lengthLabel, 0, z1 + 0.95);
+    add(widthLabel, x1 + 0.95, 0);
   }
 
   private addBedroom(

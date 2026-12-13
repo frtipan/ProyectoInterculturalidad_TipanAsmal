@@ -170,22 +170,54 @@ export function createHouseLayout(dimensions: HouseDimensions): HouseLayout {
   const candidatePlacements = hasValidPlacementShape ? providedPlacements : defaults;
   const doorFrontage = length - bedroomZoneWidth - bathroomWidth;
   const mainDoorCenter = -length / 2 + bedroomZoneWidth + bathroomWidth + doorFrontage * 0.55;
-  const hasValidClearances = candidatePlacements.every((placement, index) => {
+  // Columnas estructurales sobre los muros exteriores (coordenadas centradas en la vivienda).
+  const frontBackColumns = [
+    0,
+    -length / 2 + bedroomZoneWidth,
+    ...Array.from({ length: Math.max(0, bedroomCount - 1) }, (_, k) => -length / 2 + (k + 1) * bedroomWidth)
+  ];
+  const leftColumns = [0];
+  const rightColumns = [width * 0.82 - width / 2];
+  const COLUMN_CLEARANCE = 0.15 / 2 + 0.2;
+  const isClear = (placement: WindowPlacement, index: number, list: WindowPlacement[]): boolean => {
     const span = placement.wall === "front" || placement.wall === "back" ? length : width;
     const center = placement.position * span - span / 2;
     const edgeClearance = windowWidth / 2 + 0.2;
     if (center < -span / 2 + edgeClearance || center > span / 2 - edgeClearance) return false;
     if (placement.wall === "front" &&
         Math.abs(center - mainDoorCenter) < (windowWidth + mainDoorWidth) / 2 + 0.15) return false;
-    return candidatePlacements.every((other, otherIndex) =>
+    const columns = placement.wall === "left" ? leftColumns
+      : placement.wall === "right" ? rightColumns : frontBackColumns;
+    if (columns.some(column => Math.abs(center - column) < windowWidth / 2 + COLUMN_CLEARANCE)) return false;
+    return list.every((other, otherIndex) =>
       otherIndex === index ||
       other.wall !== placement.wall ||
       Math.abs((other.position - placement.position) * span) >= windowWidth + 0.25
     );
-  });
+  };
+  const hasValidClearances = candidatePlacements.every((placement, index, list) => isClear(placement, index, list));
+  const autoPlacements = (): WindowPlacement[] | undefined => {
+    const placed: WindowPlacement[] = [];
+    for (let i = 0; i < windowsPerFloor; i++) {
+      const walls: WindowWall[] = i % 2 === 0 ? ["front", "back", "left", "right"] : ["back", "front", "left", "right"];
+      const preferred = i === 0 ? 0.25 : (i + 0.5) / windowsPerFloor;
+      let found: WindowPlacement | undefined;
+      for (let w = 0; w < walls.length && !found; w++) {
+        const wall = walls[w];
+        const candidates = Array.from({ length: 91 }, (_, step) => 0.05 + step * 0.01)
+          .sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
+        found = candidates
+          .map(position => ({ wall, position: Math.round(position * 100) / 100 }))
+          .find(candidate => isClear(candidate, placed.length, [...placed, candidate]));
+      }
+      if (!found) return undefined;
+      placed.push(found);
+    }
+    return placed;
+  };
   const windowPlacements = hasValidPlacementShape && hasValidClearances
     ? candidatePlacements.map(placement => ({ ...placement }))
-    : defaults;
+    : (autoPlacements() ?? defaults);
   const perimeter = 2 * (length + width);
   const windowArea = windowWidth * windowHeight * windowPlacements.length * floors;
   const exteriorWallArea = Math.max(
